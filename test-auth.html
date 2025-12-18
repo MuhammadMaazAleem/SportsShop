@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Registration</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
+        input, button { display: block; width: 100%; margin: 10px 0; padding: 10px; font-size: 16px; }
+        button { background: #7C3AED; color: white; border: none; cursor: pointer; border-radius: 5px; }
+        button:hover { background: #5B21B6; }
+        #result { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        .success { background: #D1FAE5; color: #065F46; }
+        .error { background: #FEE2E2; color: #991B1B; }
+    </style>
+</head>
+<body>
+    <h1>Test Registration & Login</h1>
+    
+    <h2>Register</h2>
+    <input type="text" id="regName" placeholder="Name" value="Test User">
+    <input type="email" id="regEmail" placeholder="Email" value="test@test.com">
+    <input type="password" id="regPassword" placeholder="Password" value="password123">
+    <button onclick="testRegister()">Register</button>
+    
+    <h2>Login</h2>
+    <input type="email" id="loginEmail" placeholder="Email" value="test@test.com">
+    <input type="password" id="loginPassword" placeholder="Password" value="password123">
+    <button onclick="testLogin()">Login</button>
+    
+    <div id="result"></div>
+
+    <script>
+        async function testRegister() {
+            const result = document.getElementById('result');
+            result.textContent = 'Registering...';
+            result.className = '';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: document.getElementById('regName').value,
+                        email: document.getElementById('regEmail').value,
+                        password: document.getElementById('regPassword').value
+                    }),
+                    credentials: 'include'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.className = 'success';
+                    result.textContent = '✅ Registration successful! User: ' + JSON.stringify(data.user, null, 2);
+                } else {
+                    result.className = 'error';
+                    result.textContent = '❌ Registration failed: ' + data.message;
+                }
+            } catch (error) {
+                result.className = 'error';
+                result.textContent = '❌ Error: ' + error.message;
+            }
+        }
+        
+        async function testLogin() {
+            const result = document.getElementById('result');
+            result.textContent = 'Logging in...';
+            result.className = '';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('loginEmail').value,
+                        password: document.getElementById('loginPassword').value
+                    }),
+                    credentials: 'include'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.className = 'success';
+                    result.textContent = '✅ Login successful! User: ' + JSON.stringify(data.user, null, 2);
+                } else {
+                    result.className = 'error';
+                    result.textContent = '❌ Login failed: ' + data.message;
+                }
+            } catch (error) {
+                result.className = 'error';
+                result.textContent = '❌ Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
